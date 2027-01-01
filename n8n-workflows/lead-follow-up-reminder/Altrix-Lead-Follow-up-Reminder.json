@@ -1,0 +1,853 @@
+{
+  "name": "Altrix | Lead Follow-up Reminder (Viewer Template)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        304
+      ],
+      "id": "a1909357-8e7b-48d2-91d2-5e05002e0372"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "name": "Hourly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        544
+      ],
+      "id": "6e4191ee-8a15-45fe-a33b-af6af800308e"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n // Altrix Automation Lab\n// Lead Follow-up Reminder\n// Controlled manual testing only.\n// Keep the workflow inactive.\n\nconst mode = 'preview'; // preview | send_test | send_owner\n\nconst spreadsheetId = 'REPLACE_WITH_DEMO_SPREADSHEET_ID';\n\nconst ownerEmail = ''; // Your own approved internal mailbox; never the lead email.\n\nconst demoClock = '2027-01-01T12:00:00.000Z';\n\nconst maxLeads = 25;\n\nif (!Number.isInteger(maxLeads) || maxLeads < 1 || maxLeads > 25) {\n  throw Error('maxLeads must be an integer from 1 to 25');\n}\n\n// Validate operating mode\nif (!['preview', 'send_test', 'send_owner'].includes(mode)) {\n  throw Error('Invalid mode');\n}\n\n// Validate spreadsheet ID\nif (\n  !/^[A-Za-z0-9_-]+$/.test(spreadsheetId) ||\n  spreadsheetId.startsWith('REPLACE_')\n) {\n  throw Error('Enter your demo spreadsheet ID');\n}\n\n// Validate approved recipient\nif (\n  mode !== 'preview' &&\n  (\n    !/^[^\\s@,;]+@[^\\s@,;]+\\.[^\\s@,;]+$/.test(ownerEmail)\n  )\n) {\n  throw Error('Configure one approved owner inbox');\n}\n\n// Identify n8n execution mode\nconst executionMode = $execution.mode;\n\n// Allow controlled editor test executions only\nif (\n  mode === 'send_test' &&\n  !['manual', 'test'].includes(executionMode)\n) {\n  throw Error(\n    'Test sends require a manual test execution. Current mode: ' +\n    String(executionMode)\n  );\n}\n\n// In send_test, configure only a mailbox you own and approve.\n// Select Overdue Leads and Verify Claims also restrict the rows to demo data.\n\n// Prevent simulated dates in production mode\nif (mode === 'send_owner' && demoClock) {\n  throw Error('Clear demoClock before owner mode');\n}\n\n// Configure reference time\nconst nowMs = demoClock\n  ? Date.parse(demoClock)\n  : Date.now();\n\nif (!Number.isFinite(nowMs)) {\n  throw Error('Invalid demoClock');\n}\n\n// Return validated workflow configuration\nreturn [{\n  json: {\n    mode,\n    spreadsheetId,\n    ownerEmail,\n    nowMs,\n    maxLeads,\n    executionMode,\n    token: 'FU-' + $execution.id,\n    claimedAt: new Date().toISOString()\n  }\n}];\n"
+      },
+      "name": "Configure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        416
+      ],
+      "id": "f4bbf585-9d51-47d8-a75f-e02b7b089fec"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure').first().json.spreadsheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        },
+        "operation": "read"
+      },
+      "name": "Read Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        416
+      ],
+      "id": "768e2562-d8d7-49e5-aff6-22c68f6a3fd2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure').first().json;\nconst rows = $input.all().map(i=>i.json).filter(r=>Object.keys(r).length);\nconst clean = v => String(v ?? '').trim();\nconst counts = new Map();\nfor (const r of rows) { const id=clean(r.lead_id); counts.set(id,(counts.get(id)||0)+1); }\nconst due=[], skipped=[];\nfor (const r of rows) {\n  const id=clean(r.lead_id), status=clean(r.status).toLowerCase();\n  const rawDate=clean(r.received_at);\n  const stamp=/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$/.test(rawDate) ? Date.parse(rawDate) : NaN;\n  let reason='';\n  if (!id || id!==String(r.lead_id) || !/^[A-Za-z0-9_-]{1,100}$/.test(id) || counts.get(id)!==1) reason='Missing, invalid or duplicate ID';\n  else if (status!=='new') reason='Status is not New';\n  else if (['reminder_state','reminder_token','reminder_claimed_at','reminder_sent_at'].some(k=>clean(r[k]))) reason='Reminder already sent or reserved';\n  else if (!Number.isFinite(stamp)) reason='Invalid UTC timestamp';\n  else if (cfg.nowMs-stamp < 86400000) reason='Not yet 24 hours overdue';\n  else if (cfg.mode==='send_test' && (r.source!=='Follow-up demo' || !id.startsWith('DEMO-FU-'))) reason='Not approved fictional demo data';\n  if (reason) skipped.push({lead_id:id,reason});\n  else due.push({lead_id:id,received_at:rawDate,ageHours:Math.floor((cfg.nowMs-stamp)/3600000),source:clean(r.source)});\n}\ndue.sort((a,b)=>a.received_at.localeCompare(b.received_at));\nconst candidates=due.slice(0,cfg.maxLeads);\nreturn [{json:{mode:cfg.mode,asOf:new Date(cfg.nowMs).toISOString(),dueCount:due.length,selectedCount:candidates.length,candidates,skipped,sendAllowed:['send_test','send_owner'].includes(cfg.mode)&&candidates.length>0}}];"
+      },
+      "name": "Select Overdue Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        416
+      ],
+      "id": "90fb7466-ed69-4c2b-9038-a85b3325c9d2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "02b231fb-fd62-4325-b3bf-bc331142421f",
+              "leftValue": "={{ $json.sendAllowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Send Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        416
+      ],
+      "id": "99a56c62-e251-4d60-9e02-55743d2afa6d"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Configure').first().json;\nconst input = $input.first()?.json;\n\nif (!['send_test', 'send_owner'].includes(cfg.mode)) {\n  throw new Error('Reminder reservation is not authorized');\n}\n\nif (!input || input.sendAllowed !== true) {\n  throw new Error('Sending is not allowed');\n}\n\nconst selected = input.candidates;\n\nif (!Array.isArray(selected) || !selected.length) {\n  throw new Error('No eligible leads to reserve');\n}\n\nif (!cfg.token || !cfg.claimedAt) {\n  throw new Error('Missing reservation details');\n}\n\nif (cfg.mode === 'send_test' && selected.some(r =>\n  r.source !== 'Follow-up demo' ||\n  !r.lead_id.startsWith('DEMO-FU-')\n)) {\n  throw new Error('Non-demo record detected');\n}\n\nreturn selected.map(r => ({\n  json: {\n    lead_id: r.lead_id,\n    reminder_state: 'Pending',\n    reminder_token: cfg.token,\n    reminder_claimed_at: cfg.claimedAt\n  }\n}));\n"
+      },
+      "name": "Prepare Claims",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        304
+      ],
+      "id": "5da9b4dd-8570-41c1-8c2d-c1bad357685e"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure').first().json.spreadsheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "reminder_state": "={{ $json.reminder_state }}",
+            "reminder_token": "={{ $json.reminder_token }}",
+            "reminder_claimed_at": "={{ $json.reminder_claimed_at }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reminder_state",
+              "displayName": "reminder_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_token",
+              "displayName": "reminder_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_claimed_at",
+              "displayName": "reminder_claimed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder_sent_at",
+              "displayName": "reminder_sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "name": "Reserve Reminder",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        304
+      ],
+      "id": "cd0da136-ca7d-4e01-8ff7-b10f59c60226"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure').first().json.spreadsheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        },
+        "operation": "read"
+      },
+      "name": "Re-read Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        304
+      ],
+      "id": "f836f10c-b098-4273-870c-d8b7bc4592b3",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Configure').first().json;\nconst candidates = $('Select Overdue Leads').first().json.candidates;\nconst rows = $input.all().map(i => i.json);\n\nif (!['send_test', 'send_owner'].includes(cfg.mode)) {\n  throw Error('No authorized reminder');\n}\n\nif (!Array.isArray(candidates) || !candidates.length) {\n  throw Error('No eligible leads');\n}\n\nif (!cfg.ownerEmail ||\n    !/^[^\\s@,;]+@[^\\s@,;]+\\.[^\\s@,;]+$/.test(cfg.ownerEmail)) {\n  throw Error('Invalid owner email address');\n}\n\nconst keys = new Set(candidates.map(r => r.lead_id));\n\nif (keys.size !== candidates.length) {\n  throw Error('Duplicate candidate IDs');\n}\n\nconst claimed = rows.filter(\n  r => r.reminder_token === cfg.token\n);\n\nif (\n  claimed.length !== keys.size ||\n  claimed.some(r => !keys.has(r.lead_id))\n) {\n  throw Error('Claim mismatch: stop and inspect Pending rows');\n}\n\nfor (const candidate of candidates) {\n  const matches = rows.filter(\n    r => String(r.lead_id ?? '').trim() === candidate.lead_id\n  );\n\n  if (matches.length !== 1) {\n    throw Error('Duplicate or missing lead during recheck');\n  }\n\n  const r = matches[0];\n\n  if (\n    r.reminder_token !== cfg.token ||\n    r.reminder_state !== 'Pending' ||\n    String(r.status ?? '').trim().toLowerCase() !== 'new' ||\n    r.reminder_sent_at ||\n    r.received_at !== candidate.received_at\n  ) {\n    throw Error('Lead changed: stop and inspect Pending rows');\n  }\n\n  if (\n    cfg.mode === 'send_test' &&\n    (\n      r.source !== 'Follow-up demo' ||\n      !r.lead_id.startsWith('DEMO-FU-')\n    )\n  ) {\n    throw Error('Non-demo record detected');\n  }\n}\n\nconst prefix = cfg.mode === 'send_test' ? '[DEMO] ' : '';\n\nconst subject =\n  prefix + 'Lead follow-up reminder | ' + cfg.token;\n\nconst message =\n  'The following ' + candidates.length +\n  ' lead(s) are marked New and at least 24 hours old.\\n\\n' +\n  candidates.map(r =>\n    r.lead_id + ' | ' +\n    r.ageHours + ' hours | ' +\n    r.received_at\n  ).join('\\n') +\n  '\\n\\nReview the Leads tab and mark each lead Responded after replying. ' +\n  'This is an internal reminder, not an automatic customer reply.';\n\nreturn [{\n  json: {\n    ownerEmail: cfg.ownerEmail,\n    subject,\n    message,\n    candidates\n  }\n}];\n"
+      },
+      "name": "Verify Claims",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        304
+      ],
+      "id": "e2266fae-69ae-4b53-8ecd-9afd5323b7b0"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.ownerEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email Owner Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        304
+      ],
+      "id": "de021327-751e-40b0-9715-f662d94e0731"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result=$input.first().json;\nif (!result.id) throw Error('Gmail did not return a message ID: inspect Sent and Pending rows');\nconst sentAt=new Date().toISOString();\nconst cfg=$('Configure').first().json;\nreturn $('Verify Claims').first().json.candidates.map(r=>({json:{lead_id:r.lead_id,reminder_state:'Sent',reminder_token:cfg.token,reminder_sent_at:sentAt}}));"
+      },
+      "name": "Prepare Sent Updates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        304
+      ],
+      "id": "940b38bb-19e4-4faa-8aaf-b18f5b3220e5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Configure').first().json.spreadsheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "reminder_state": "={{ $json.reminder_state }}",
+            "reminder_token": "={{ $json.reminder_token }}",
+            "reminder_sent_at": "={{ $json.reminder_sent_at }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reminder_state",
+              "displayName": "reminder_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reminder_token",
+              "displayName": "reminder_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reminder_claimed_at",
+              "displayName": "reminder_claimed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reminder_sent_at",
+              "displayName": "reminder_sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "name": "Mark Reminder Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        304
+      ],
+      "id": "96896798-48ca-4e25-9c43-5838b552b254"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "name": "Preview or Nothing Due",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        576
+      ],
+      "id": "451f03dd-51f3-42b7-96b2-6edd12424f12"
+    },
+    {
+      "parameters": {
+        "content": "## 01 · Start safely\nImport as a NEW workflow. Keep it unpublished. Manual Test is the only trigger to use for this tutorial. Hourly Schedule is for a later approved deployment.\n**Read START-HERE.md first.**",
+        "height": 260,
+        "width": 380,
+        "color": 1
+      },
+      "name": "01 | Start safely",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -60
+      ],
+      "id": "9c26f9d5-b68a-4b90-b019-00b4fe5237a3"
+    },
+    {
+      "parameters": {
+        "content": "## 02 · Configure & read\nCreate a separate spreadsheet, tab **Leads**. Copy its ID into Configure. Connect your own Google Sheets account in all four Sheets nodes. Preview is read-only. Keep UTC dates as plain text.",
+        "height": 260,
+        "width": 380,
+        "color": 5
+      },
+      "name": "02 | Configure & read",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -60
+      ],
+      "id": "e17f7f7a-781d-4d87-9b8f-889b50db09a1"
+    },
+    {
+      "parameters": {
+        "content": "## 03 · Detect overdue leads\nOnly unique New leads at least 24 hours old with blank reminder fields qualify. Responded, recent, invalid, already Sent or Pending rows are skipped. Preview always takes the false path.",
+        "height": 260,
+        "width": 380,
+        "color": 4
+      },
+      "name": "03 | Detect overdue leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -60
+      ],
+      "id": "cc36ab3e-cb91-45d3-92d6-02684df83f17"
+    },
+    {
+      "parameters": {
+        "content": "## 04 · Reserve once\nPrepare Claims creates Pending rows with a unique execution token. Reserve Reminder updates by lead_id, not row position. No lead data is overwritten. Run only one execution at a time.",
+        "height": 260,
+        "width": 380,
+        "color": 6
+      },
+      "name": "04 | Reserve once",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -60
+      ],
+      "id": "005f13fa-4888-44ae-b23a-766265abf1f3"
+    },
+    {
+      "parameters": {
+        "content": "## 05 · Recheck the claim\nRe-read the sheet once and confirm the same claim token, unique ID, unchanged timestamp and New status. If anything differs, stop. Never clear Pending blindly.",
+        "height": 260,
+        "width": 380,
+        "color": 3
+      },
+      "name": "05 | Recheck the claim",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -60
+      ],
+      "id": "0938bcaa-7ef6-4666-8cf6-75be8b986cd8"
+    },
+    {
+      "parameters": {
+        "content": "## 06 · Notify the owner\nsend_test permits fictional DEMO-FU- leads only and one approved owner inbox. Gmail sends one digest, no customer replies. If in doubt about delivery, inspect Gmail Sent before retrying.",
+        "height": 260,
+        "width": 380,
+        "color": 2
+      },
+      "name": "06 | Notify the owner",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -60
+      ],
+      "id": "5f20f761-0ea3-4c69-b4c8-c3ddc783cdfa"
+    },
+    {
+      "parameters": {
+        "content": "## 07 · Record completion\nOnly after Gmail returns a message ID, mark the selected rows Sent. A rerun skips them. Staff manually mark the lead Responded after replying. Sheets reservations are not transactional locks.",
+        "height": 260,
+        "width": 380,
+        "color": 7
+      },
+      "name": "07 | Record completion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        -60
+      ],
+      "id": "db36ea67-2d69-4857-ac3b-af4a42dd8d51"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hourly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure": {
+      "main": [
+        [
+          {
+            "node": "Read Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads": {
+      "main": [
+        [
+          {
+            "node": "Select Overdue Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Overdue Leads": {
+      "main": [
+        [
+          {
+            "node": "Send Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Claims": {
+      "main": [
+        [
+          {
+            "node": "Reserve Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve Reminder": {
+      "main": [
+        [
+          {
+            "node": "Re-read Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-read Leads": {
+      "main": [
+        [
+          {
+            "node": "Verify Claims",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Claims": {
+      "main": [
+        [
+          {
+            "node": "Email Owner Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Owner Digest": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sent Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sent Updates": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Claims",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preview or Nothing Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

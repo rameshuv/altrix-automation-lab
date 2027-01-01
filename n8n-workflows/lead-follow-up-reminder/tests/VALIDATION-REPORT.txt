@@ -1,0 +1,33 @@
+PASS Public JSON: inactive, empty pinData, no workflow/credential/webhook metadata
+PASS Every Code node compiles
+PASS Graph matches expected triggers, send branch, preview branch
+PASS Four Sheets nodes target same Configure ID and Leads tab
+PASS Default placeholder fails closed
+PASS Preview configured with no recipient
+PASS Missing/invalid owner or multiple recipient rejected when sending
+PASS Test sends accept editor manual/test modes only
+PASS Owner mode blocks simulated clock
+PASS Owner mode uses real clock when deliberately configured
+PASS Unknown mode and invalid limits fail closed
+PASS Fixture: first preview exactly two leads, six exclusions, no send
+PASS Preview branch returns the result unchanged
+PASS Empty sheet / empty item returns no send
+PASS Invalid / missing / duplicate IDs excluded
+PASS Blank/invalid timestamps excluded and partial reservation excluded
+PASS Manual Responded status suppresses reminder
+PASS Test mode excludes non-demo records even if overdue
+PASS Lead cap: oldest selected first
+PASS Prepare Claims rejects preview, unauthorized send, and non-demo records
+PASS Two reserved rows receive Pending and same token
+PASS Verify Claims creates single internal digest only to configured owner
+PASS Lost, changed or duplicated claim is rejected
+PASS Status, timestamp, reminder state, sent marker, or source change rejected before send
+PASS Verify refuses preview or missing owner even if claims exist
+PASS Missing Gmail message ID fails; no sent updates generated
+PASS Mock Gmail success generates only four intended update fields
+PASS Simulated successful final updates preserve lead info
+PASS Repeat preview and test mode select zero, no duplicate digest
+
+29 offline checks passed. No external API calls made.
+This does not validate n8n's live importer, OAuth, Sheets write behavior, delivery, or concurrent execution.
+The original private workflow was manually tested; this public variant must be tested in each viewer's own environment.

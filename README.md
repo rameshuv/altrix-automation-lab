@@ -4,9 +4,16 @@
 
 Hands-on n8n tutorials and sample workflows for business automation, lead management, Google Sheets, Gmail, webhooks and API integrations. Each project includes example files and practical setup instructions.
 
-[Watch the YouTube tutorial](https://youtu.be/8fRY_l1SIco) · [Automation Lab resource hub](https://altrixweb.com/automation-lab/) · [Subscribe on YouTube](https://www.youtube.com/@AltrixAutomationLab)
+[Tutorial 1 video](https://youtu.be/8fRY_l1SIco) · [Tutorial 2 video](https://youtu.be/qkuJJuxMvzg) · [Automation Lab resource hub](https://altrixweb.com/automation-lab/) · [Subscribe on YouTube](https://www.youtube.com/@AltrixAutomationLab)
 
-## Customer Lead Notification — n8n + Google Sheets + Gmail
+## Tutorial library
+
+| Lesson | Watch | Written guide | Project files |
+| --- | --- | --- | --- |
+| 01 — Customer lead notification | [YouTube](https://youtu.be/8fRY_l1SIco) | [Altrix Web](https://altrixweb.com/automation-lab/customer-lead-notification/) | [Starter project](n8n-workflows/customer-lead-notification/) |
+| 02 — Lead follow-up reminder | [YouTube](https://youtu.be/qkuJJuxMvzg) | [Altrix Web](https://altrixweb.com/automation-lab/lead-follow-up-reminder/) | [Starter project](n8n-workflows/lead-follow-up-reminder/) |
+
+## Tutorial 1 — Customer Lead Notification — n8n + Google Sheets + Gmail
 
 Automatically receive a website-style enquiry, validate the input, append a lead to Google Sheets, send an email to the business owner and return a confirmation. Invalid submissions are rejected before either integration runs.
 
@@ -31,6 +38,27 @@ Automatically receive a website-style enquiry, validate the input, append a lead
 
 [Read the complete project guide](n8n-workflows/customer-lead-notification/README.md) or [follow the video and written tutorial](https://altrixweb.com/automation-lab/customer-lead-notification/).
 
+## Tutorial 2 — Lead Follow-up Reminder — n8n + Google Sheets + Gmail
+
+Identify enquiries still marked New after 24 hours and, after an explicitly authorized test, send a single internal reminder digest. The separate workflow uses Pending and Sent markers to suppress repeated reminders during sequential runs. It does not email customers or automatically infer replies.
+
+| Resource | Purpose |
+| --- | --- |
+| [Start here](n8n-workflows/lead-follow-up-reminder/START-HERE.md) | Beginner orientation |
+| [Project README](n8n-workflows/lead-follow-up-reminder/README.md) | Architecture and requirements |
+| [Importable workflow JSON](n8n-workflows/lead-follow-up-reminder/Altrix-Lead-Follow-up-Reminder.json) | Inactive, read-only preview by default |
+| [Demo spreadsheet CSV](n8n-workflows/lead-follow-up-reminder/Leads-Demo.csv) | 8 fictional records and 13 headers |
+| [Setup guide](n8n-workflows/lead-follow-up-reminder/docs/SETUP.md) | Node mappings and authorized credentials |
+| [Testing guide](n8n-workflows/lead-follow-up-reminder/docs/TESTING.md) | Fixed-clock tests, boundary cases and repeat-run checks |
+| [Troubleshooting](n8n-workflows/lead-follow-up-reminder/docs/TROUBLESHOOTING.md) | Common errors and recovery |
+| [Security and limitations](n8n-workflows/lead-follow-up-reminder/docs/SECURITY.md) | Pending reconciliation and concurrency caveats |
+| [Offline validation report](n8n-workflows/lead-follow-up-reminder/tests/VALIDATION-REPORT.txt) | 29 checks, no external API calls |
+| [Viewer starter kit ZIP](https://altrixweb.com/wp-content/uploads/2027/01/Altrix-Lead-Follow-up-Viewer-Starter-Kit-v1.0.zip) | Original download hosted on Altrix Web |
+
+Start with a separate fictional Google spreadsheet, leave the workflow inactive, and run only the Manual Test trigger in preview mode. Expect two eligible leads (54 and 24 hours old), six exclusions, and no write or email. An optional owner-only test requires explicit approval and your own authorized credentials. Do not use this tutorial as a production exactly-once delivery system.
+
+[Watch Tutorial 2](https://youtu.be/qkuJJuxMvzg) · [Read the full tutorial](https://altrixweb.com/automation-lab/lead-follow-up-reminder/)
+
 ## About
 
 Altrix Automation Lab makes business automation accessible through practical examples. Explore [Altrix Web](https://altrixweb.com/) for professional automation and web development services.
@@ -39,4 +67,4 @@ Altrix Automation Lab makes business automation accessible through practical exa
 
 These files are learning examples, not production-ready deployments. They contain placeholder configuration and fictional customer data. No AI API is needed; n8n hosting and third-party service plans may have limits or costs. Use your own authorized accounts and never commit credentials, private endpoints or real customer details. See the project guide for production considerations.
 
-The original workflow was tested with valid and invalid HTTP requests; the public export requires fresh configuration and testing on your own instance. No open-source license has been selected yet.
+The first workflow was tested with valid and invalid HTTP requests. The second public workflow passed 29 offline checks; both public exports require fresh configuration and testing on your own instance. No open-source license has been selected yet.
