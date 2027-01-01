@@ -57,7 +57,7 @@ Identify enquiries still marked New after 24 hours and, after an explicitly auth
 
 Start with a separate fictional Google spreadsheet, leave the workflow inactive, and run only the Manual Test trigger in preview mode. Expect two eligible leads (54 and 24 hours old), six exclusions, and no write or email. An optional owner-only test requires explicit approval and your own authorized credentials. Do not use this tutorial as a production exactly-once delivery system.
 
-[Watch Tutorial 2](https://youtu.be/qkuJJuxMvzg) · [Read the full tutorial](https://altrixweb.com/automation-lab/lead-follow-up-reminder/)
+[Watch Tutorial 2](https://youtu.be/qkuJJuxMvzg) · [Read the full tutorial](https://altrixweb.com/automation-lab/lead-follow-up-reminder/) · [Watch the 48-second YouTube Short](https://youtube.com/shorts/ty-qC0tH98U)
 
 ## About
 
