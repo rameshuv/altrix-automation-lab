@@ -36,6 +36,7 @@ An existing n8n environment, a Google account with access to a separate demo spr
 ### Learning resources
 
 - [Watch Tutorial 2 on YouTube](https://youtu.be/qkuJJuxMvzg)
+- [Watch the 48-second YouTube Short](https://youtube.com/shorts/ty-qC0tH98U) — quick overview of the 24-hour lead follow-up reminder.
 - [Read the companion tutorial on Altrix Web](https://altrixweb.com/automation-lab/lead-follow-up-reminder/)
 - [Download the original viewer starter kit ZIP](https://altrixweb.com/wp-content/uploads/2027/01/Altrix-Lead-Follow-up-Viewer-Starter-Kit-v1.0.zip)
 - [Tutorial 1 project — customer lead notification](../customer-lead-notification/README.md)
