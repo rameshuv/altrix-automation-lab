@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altrix Automation Lab | Test enquiry</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:#132942;font:16px/1.5 system-ui,sans-serif}main{max-width:700px;margin:32px auto;padding:24px}header{background:#0d2848;color:white;border-radius:18px 18px 0 0;padding:24px 28px}header b{color:#ffae66;letter-spacing:.06em;font-size:13px}h1{margin:5px 0;font-size:28px}header p{margin:0;color:#d7e5f7}form{background:white;padding:26px 28px;border-radius:0 0 18px 18px;box-shadow:0 12px 35px #17375013}label{display:block;font-weight:650;margin:12px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #acbed0;border-radius:8px;background:#fff;color:#132942;font:inherit}textarea{resize:vertical;min-height:100px}button{padding:12px 17px;border:0;border-radius:8px;background:#0e4c83;color:white;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#e7eef6;color:#173a5b}small{display:block;color:#516579}aside{background:#fff1df;color:#713c0c;padding:12px;border-radius:8px;margin-bottom:16px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}#notice{margin-top:10px;color:#a03b13}
+</style></head>
+<body><main><header><b>ALTRIX AUTOMATION LAB</b><h1>Customer enquiry</h1><p>Workflow demonstration</p></header>
+<form id="lead" method="post" target="_blank" action="" enctype="application/x-www-form-urlencoded" rel="noopener">
+<aside><strong>Test data only.</strong> This form posts sample data to your own n8n test webhook. Start the webhook listener before submitting.</aside>
+<label for="endpoint">Your n8n test webhook URL</label><input id="endpoint" type="url" placeholder="https://YOUR-N8N-HOST/webhook-test/altrix-lead-demo" required><small>Copy the Test URL from the Webhook node. The endpoint field is not sent.</small>
+<label for="name">Customer name</label><input id="name" name="name" maxlength="100" required autocomplete="off">
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" required autocomplete="off">
+<label for="company">Company (optional)</label><input id="company" name="company" maxlength="120" autocomplete="off">
+<label for="service">Service</label><select id="service" name="service" required><option value="">Select a service</option><option>Website development</option><option>Business automation</option><option>E-commerce</option><option>Other</option></select>
+<label for="message">Enquiry</label><textarea id="message" name="message" maxlength="1000" required></textarea>
+<div class="actions"><button type="button" class="secondary" id="sample">Fill sample data</button><button type="submit">Send test enquiry</button></div>
+<p id="notice" role="status"></p><small>The webhook response opens in a new tab. A success response means both steps completed; a failure is not a reason to submit again blindly.</small>
+</form></main>
+<script>
+const form=document.getElementById('lead'), endpoint=document.getElementById('endpoint'), notice=document.getElementById('notice');
+document.getElementById('sample').addEventListener('click',()=>{
+ const demo={name:'Anita Demo',email:'anita@example.com',company:'Example Studio',service:'Business automation',message:'I would like to automate website enquiries.'};
+ for(const [key,value] of Object.entries(demo)) form.elements.namedItem(key).value=value;
+ notice.textContent='Sample data filled. Start your n8n test listener, then submit.';
+});
+form.addEventListener('submit',event=>{
+ try{
+ const url=new URL(endpoint.value);
+ if (!['https:', 'http:'].includes(url.protocol) || (url.protocol === 'http:' && !['localhost','127.0.0.1','[::1]'].includes(url.hostname)) || !url.pathname.includes('/webhook-test/') || url.username || url.password || url.hash) throw Error();
+ form.action=url.href; notice.textContent='Submitting to your n8n test webhook. Check the response tab.';
+ }catch{event.preventDefault();notice.textContent='Paste your own HTTPS n8n test webhook URL (or an HTTP localhost test URL).';}
+});
+</script></body></html>

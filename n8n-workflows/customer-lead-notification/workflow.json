@@ -1,0 +1,326 @@
+{
+  "name": "Altrix Automation Lab | Customer Lead Notification (DEMO)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "altrix-lead-demo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Receive Enquiry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        96
+      ],
+      "id": "24873c25-3223-42c9-9ece-1eccb12f30a7",
+      "webhookId": "54435cfe-e1d4-410a-9b7d-c616c34c2338"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One request = one lead. No real customer data in this demo.\nconst body = $input.first().json.body ?? {};\nconst read = (key, max) => typeof body[key] === 'string' ? body[key].trim().slice(0, max + 1) : '';\nconst name = read('name', 100);\nconst email = read('email', 254).toLowerCase();\nconst company = read('company', 120);\nconst service = read('service', 80);\nconst message = read('message', 1000);\nconst allowed = ['Website development', 'Business automation', 'E-commerce', 'Other'];\nconst errors = [];\nif (!name || name.length > 100 || /[\\r\\n]/.test(name)) errors.push('Enter a valid name (1\u2013100 characters).');\nif (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('Enter a valid email.');\nif (company.length > 120) errors.push('Company is too long.');\nif (!allowed.includes(service)) errors.push('Select a valid service.');\nif (!message || message.length > 1000) errors.push('Enter an enquiry (1\u20131000 characters).');\nif (errors.length) return [{json:{valid:false, errors}}];\n// Neutralize spreadsheet formula-like content, including after whitespace.\nconst safeCell = s => /^[\\s]*[=+\\-@]/.test(s) ? \"'\" + s : s;\nreturn [{json:{\n  valid:true,\n  lead_id:'LEAD-' + $execution.id,\n  received_at:new Date().toISOString(),\n  name:safeCell(name),\n  email:safeCell(email),\n  company:safeCell(company),\n  service,\n  message:safeCell(message),\n  source:'Local demo form',\n  status:'New'\n}}];"
+      },
+      "name": "Validate Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        96
+      ],
+      "id": "63af4274-ccea-4217-a8b0-23cafda9c95e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3bea7d49-8658-40e2-820d-32b6ac856d0b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Valid Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        96
+      ],
+      "id": "c61b2436-395e-43b2-bd71-fc7994d4af73"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "service": "={{ $json.service }}",
+            "message": "={{ $json.message }}",
+            "source": "={{ $json.source }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "name": "Save Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ],
+      "id": "4a5a0f3f-6182-466a-a170-ad096ff7fb0b"
+    },
+    {
+      "parameters": {
+        "sendTo": "owner@example.com",
+        "subject": "={{ '[DEMO] New website enquiry | ' + $('Validate Lead').first().json.lead_id }}",
+        "emailType": "text",
+        "message": "={{ 'New test enquiry\\n\\nLead ID: ' + $('Validate Lead').first().json.lead_id + '\\nReceived (UTC): ' + $('Validate Lead').first().json.received_at + '\\nName: ' + $('Validate Lead').first().json.name + '\\nEmail: ' + $('Validate Lead').first().json.email + '\\nCompany: ' + $('Validate Lead').first().json.company + '\\nService: ' + $('Validate Lead').first().json.service + '\\nMessage: ' + $('Validate Lead').first().json.message + '\\n\\nCheck the Leads sheet before replying.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Notify Owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        0
+      ],
+      "id": "2ddf9175-0f1f-4faa-b52e-bfe47e6b564c"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {ok: true, lead_id: $('Validate Lead').first().json.lead_id, message: 'Test lead saved and owner notification sent.'} }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "name": "Confirm Receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "acd141a0-004a-454a-9b47-b466f6fb53c4"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {ok: false, errors: $json.errors} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "name": "Reject Invalid Lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        304
+      ],
+      "id": "5a8d428a-3f4c-47c7-8550-526b629ed271"
+    }
+  ],
+  "connections": {
+    "Receive Enquiry": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Lead": {
+      "main": [
+        [
+          {
+            "node": "Valid Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Lead?": {
+      "main": [
+        [
+          {
+            "node": "Save Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Invalid Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead": {
+      "main": [
+        [
+          {
+            "node": "Notify Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Owner": {
+      "main": [
+        [
+          {
+            "node": "Confirm Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
