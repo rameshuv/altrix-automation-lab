@@ -1,0 +1,43 @@
+PASS inactive, manual-only template
+PASS no connected credentials or email sending
+PASS JavaScript compiles and node connection targets exist
+PASS configuration blocks placeholder, unapproved archive, and production execution
+PASS fixture 01 checksum
+PASS fixture 01 exact attachment accepted
+PASS fixture 01 altered bytes rejected
+PASS fixture 01 extraction validation
+PASS fixture 02 checksum
+PASS fixture 02 exact attachment accepted
+PASS fixture 02 altered bytes rejected
+PASS fixture 02 extraction validation
+PASS fixture 03 checksum
+PASS fixture 03 exact attachment accepted
+PASS fixture 03 altered bytes rejected
+PASS fixture 03 extraction validation
+PASS fixture 04 checksum
+PASS fixture 04 exact attachment accepted
+PASS fixture 04 altered bytes rejected
+PASS fixture 04 extraction validation
+PASS fixture 05 checksum
+PASS fixture 05 exact attachment accepted
+PASS fixture 05 altered bytes rejected
+PASS fixture 05 extraction validation
+PASS duplicate fixture matches invoice identity
+PASS three unique valid totals sum INR 25,800
+PASS message lookup fails safely for zero, multiple, and mismatched subjects
+PASS extra attachment blocked
+PASS invalid calendar date blocked
+PASS preview new invoice does not allow writes
+PASS missing sentinel prevents writes
+PASS explicit demo archive allowed
+PASS reservation created with run token
+PASS Pending duplicate stops
+PASS archived invoice duplicate blocked
+PASS multiple matching register rows blocked
+PASS verified reservation carries original PDF
+PASS changed reservation blocks upload
+PASS Drive ID required and only four update fields prepared
+PASS final register confirmation succeeds on matching row
+PASS incomplete archive confirmation is not reported as success
+
+41 checks passed. Offline only; no Google accounts, n8n instance or network used.

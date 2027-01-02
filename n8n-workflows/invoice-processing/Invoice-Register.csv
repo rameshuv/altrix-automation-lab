@@ -1,0 +1,2 @@
+invoice_key,supplier_code,invoice_number,invoice_date,currency,total_amount,source_file,message_id,state,run_token,claimed_at,drive_file_id,archived_at
+DEMO-SEED,DEMO-SEED,DEMO-SEED,2027-01-01,INR,0.00,SEED,SEED,SEED,SEED,SEED,SEED,SEED

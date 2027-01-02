@@ -12,6 +12,7 @@ Hands-on n8n tutorials and sample workflows for business automation, lead manage
 | --- | --- | --- | --- |
 | 01 — Customer lead notification | [YouTube](https://youtu.be/8fRY_l1SIco) | [Altrix Web](https://altrixweb.com/automation-lab/customer-lead-notification/) | [Starter project](n8n-workflows/customer-lead-notification/) |
 | 02 — Lead follow-up reminder | [YouTube](https://youtu.be/qkuJJuxMvzg) | [Altrix Web](https://altrixweb.com/automation-lab/lead-follow-up-reminder/) | [Starter project](n8n-workflows/lead-follow-up-reminder/) |
+| 03 — Automated invoice processing | Video coming soon | [Altrix Web](https://altrixweb.com/automation-lab/invoice-processing/) | [Starter project](n8n-workflows/invoice-processing/) |
 
 ## Tutorial 1 — Customer Lead Notification — n8n + Google Sheets + Gmail
 
@@ -59,6 +60,27 @@ Start with a separate fictional Google spreadsheet, leave the workflow inactive,
 
 [Watch Tutorial 2](https://youtu.be/qkuJJuxMvzg) · [Read the full tutorial](https://altrixweb.com/automation-lab/lead-follow-up-reminder/) · [Watch the 48-second YouTube Short](https://youtube.com/shorts/ty-qC0tH98U)
 
+## Tutorial 3 — Automated Invoice Processing — n8n + Gmail + Google Drive + Google Sheets
+
+Find a precisely labeled fictional PDF invoice in Gmail, extract and validate the text, detect duplicate invoice identities in a separate Google Sheets register, and archive the original PDF to a private Google Drive folder only after explicit approval.
+
+| Resource | Purpose |
+| --- | --- |
+| [Start here](n8n-workflows/invoice-processing/START-HERE.md) | Beginner orientation |
+| [Project README](n8n-workflows/invoice-processing/README.md) | Workflow map, safety and requirements |
+| [Importable workflow JSON](n8n-workflows/invoice-processing/Altrix-Invoice-Processing.json) | Inactive, preview mode by default |
+| [Invoice register CSV](n8n-workflows/invoice-processing/Invoice-Register.csv) | 13 headers and mandatory seed row |
+| [Five fictional PDF invoices](n8n-workflows/invoice-processing/invoices/) | Three unique valid examples, one duplicate, one missing total |
+| [Setup guide](n8n-workflows/invoice-processing/docs/SETUP.md) | Step-by-step configuration |
+| [Testing guide](n8n-workflows/invoice-processing/docs/TESTING.md) | Expected outcomes and controlled demo |
+| [Security and limitations](n8n-workflows/invoice-processing/docs/SECURITY.md) | Attachment boundary, Pending reconciliation and concurrency |
+| [Offline test results](n8n-workflows/invoice-processing/tests/TEST-RESULTS.txt) | 41 checks, no external API calls |
+| [Viewer starter kit ZIP](https://altrixweb.com/wp-content/uploads/2027/01/Altrix-Invoice-Processing-Viewer-Starter-Kit-v1.0.zip) | Verified original download on Altrix Web |
+
+Start in preview using fictional data, an authorized test mailbox and a private demo register. The tutorial's controlled archive of case 01 and sequential repeat are distinct from fixture-based validation of case 05 and the 41 offline checks. No outgoing email, payment, scheduled trigger or general invoice OCR is included. Concurrent runs are not supported.
+
+[Read Tutorial 3 and download the starter kit](https://altrixweb.com/automation-lab/invoice-processing/) · Video coming soon on [Altrix Automation Lab](https://www.youtube.com/@AltrixAutomationLab).
+
 ## About
 
 Altrix Automation Lab makes business automation accessible through practical examples. Explore [Altrix Web](https://altrixweb.com/) for professional automation and web development services.
@@ -67,4 +89,4 @@ Altrix Automation Lab makes business automation accessible through practical exa
 
 These files are learning examples, not production-ready deployments. They contain placeholder configuration and fictional customer data. No AI API is needed; n8n hosting and third-party service plans may have limits or costs. Use your own authorized accounts and never commit credentials, private endpoints or real customer details. See the project guide for production considerations.
 
-The first workflow was tested with valid and invalid HTTP requests. The second public workflow passed 29 offline checks; both public exports require fresh configuration and testing on your own instance. No open-source license has been selected yet.
+The first workflow was tested with valid and invalid HTTP requests. The second public workflow passed 29 offline checks; the third passed 41 offline checks. All public exports require fresh configuration and testing on your own instance. No open-source license has been selected yet.

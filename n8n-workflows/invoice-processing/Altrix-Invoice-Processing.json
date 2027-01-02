@@ -1,0 +1,1147 @@
+{
+  "name": "Altrix | Invoice Processing (DEMO ONLY)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d254ad82-b7a5-4a2f-b7ee-682977f7525b",
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit ONLY these settings. Gmail must contain only the selected fictional test message.\nconst mode = 'preview'; // preview | archive_demo\nconst caseNumber = '01'; // 01, 02, 03, 04, 05\nconst spreadsheetId = 'REPLACE_DEMO_SPREADSHEET_ID';\nconst folderId = 'REPLACE_PRIVATE_DEMO_FOLDER_ID';\nconst approval = ''; // for archive_demo only, set to I_APPROVE_ONE_DEMO_ARCHIVE\nconst fixtures = {\"01\":{\"filename\":\"Altrix-Demo-Invoice-01.pdf\",\"base64\":\"JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA3IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNyAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0F1dGhvciAoQWx0cml4IEF1dG9tYXRpb24gTGFiKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFsdHJpeCBmaWN0aW9uYWwgaW52b2ljZSBzYW1wbGUgMDEpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDk0OQo+PgpzdHJlYW0KR2F0JSFnSjZLZyY6TzpTYltaUlBHLUFYTEFnIklDZFxIcFxbPyY8WStpWC5FTmU4N0wrNV4zSz84IVFIT1wjJDFkSSpGX1I1a29iJ1lnYUgvTGw7QiUpLHQkP2xaSFdAJDQoJVZELTlzNkE9RVUiTiR0LzhJUyFgUUBvWzg3OFckcDBGVU1tLEhfWUpHYmRaNk9iLSc/X2IhKl0nWnU0NE0uSyhUIVtNYmVdNGgqcilXR1FkOVpAVmlAUm0iaW4wc28/Zjk5UidybGpOXmRxZ2UzXykrPVQlK3VgRDpAKSExJVIuQWNcNC08MltnV04wYk9QPGU5UDFkKmFpMm8tbHVPQDNRJjo3OFIyQCQ1WSpNTWcxaiora2daNlAoPVlGMFI9MCM0JEFIO2AxQihIRltVcWJDTVc/NnNCUC1IRlInT2YiW0lFIy89ZmshMD8mcFUlKiQ/cDxRQlNWay83QDtrYCYiJDdoNUV1ZV82OVpORFduaidlRSoxMktpdTUuaC1uWmMpcDVvJThdYHM2KzxpK1E5IUY/QEhrV3RAQktcYCppKE5KVWBRJDI9OXBFW1hcSDBaWiEkdUQtQGg0SytaV05MWD1ASV1GX2BSLXUwcTp1JVtscHNMVmJOTG45YyI9QDVRYiVhYmghOzssSCdGOkFeM3U2MFpAUidwNUZaNVhVIyZhbV0lTjpBZ18kQSllTEZSRGFFc1BnLiRbXlBOQDVgb1M8SjUlMC9jUCJsWEczcXE3UVxMT1UrKmlSOygmSUgiQW1WSFxRVC87K2A4MCpDUzovK3AmcldfQVBCXycpKD8qYDFsSjI1bjxLK2o9b2EhKDVsNihAVz9HSCs+MVdhSzJDWVsjQj9TSDNRTkE3S0E6P2BPRnNWakg6IzYwX0sxZyY8OjRxaFYxWE4zbyUmLW1dY05cJ0cmMSMwcSsmVCVKOTAka2ZsXT9EOWtJYmtrJGdHR1k6IkJOZytWb1JILT5EcXBTRyMkWyg6TGA5a2JBST1SNSllXTVtOyo+KTNIakp1LD5IQ1E/YF46LnQ8ZyhtJm5BcTlhSS5lIiZBKkZvLyxsQUhEUCZmTW9HImlQQEA0RGQkKiRHKSFvN2FgM1thUl9bLl9fTzE1bi5CTipCNGFJSFByWVAnS1VUbEUmSF5CcV9ZTzlCSjtWNz9tZG09UEA/S0BxbWFHW25uW0pkIiptTW5kVWRRaWReMmYlNWBnJz4kYG11Mk88ZFgkVmZyRmNjPyNIKSVTajh+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MjQgMDAwMDAgbiAKMDAwMDAwMDU5MiAwMDAwMCBuIAowMDAwMDAwODkxIDAwMDAwIG4gCjAwMDAwMDA5NTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8ZjE2MDJhYTg4NTUxZmIzMTk1YWEyZDNlNDg2ZGRhN2E+PGYxNjAyYWE4ODU1MWZiMzE5NWFhMmQzZTQ4NmRkYTdhPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoxOTg5CiUlRU9GCg==\",\"subject\":\"ALTRIX-INVOICE-DEMO-01\"},\"02\":{\"filename\":\"Altrix-Demo-Invoice-02.pdf\",\"base64\":\"JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA3IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNyAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0F1dGhvciAoQWx0cml4IEF1dG9tYXRpb24gTGFiKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFsdHJpeCBmaWN0aW9uYWwgaW52b2ljZSBzYW1wbGUgMDIpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDk0Mgo+PgpzdHJlYW0KR2F0JSFnTVlfMSY6TzpTYltWUzxnVipISDJeYS5gTSphWWRXLXJjSCtgOypMMThcZl5JWEdjOz8+az9eJDZbdGFSUVleUzFNOixdbl1lWjZYOSxuJ2k2LkpnaixnP204S289R19DNHBbJ29HS28jYTotOCtWNnFCaj4xSyM/QiVJJ2heO2lnXDtEIVpKYiI/cSRDVnI4KEVPMD4wKjtEKFBRPWJyT044TDFaTFFDW0xwTV5mKSsibWs0YUJyQVZnK1hdLTlpW1FPaihTWmFeZFNmQm1mTGlQMkRAK1IlcFQjPl0uci9Nc3I8OWttdVFuVU1rNEBiVD5vMWdRPWtWZjBqXjEoJUtVKzBnNzpOTWxcTFBTWC5WXEJpLF0+KVJhQGYuPEQuJWkjZmFOVCJ0KnE9KnVmSDFRYjNgKEFMdVVYO0VoMFRiTDFEPFZEWFtoSC1HZypTVkNhQE81SWEoLHQ0VFZOZzs+LC9UVmsjPU1Dck8zJ01CcTJBSVohPU9iRDZAcmVDSC1iPl9ZWGlBKmcwTnQlJmBOVHMsbCdeWFhdXixiRz8uVVVHI2lXWjEtQ2kuY0ZiT04lLCdELGZhak05ZykkPj0mI2lQR1M7YGdzJUloMFklKWZjOm1VNGw+Mk9oIm4pcCVZLF5bQEptazJaIi0wbWY3UFpAUi1yczNYOSQ2YlROQW9CJjtySyEtVGErNjheMDVOUTFKL1cvWVMjP1IvS2tHK1FrZDxgRT9SXzZwUFktRl5aJWhdMysmWFZccz8nU0g6PTE/ZkY0JV1nVVkoXDhiN0tidVBMY0BhMCJpQHBSS2llblY9TkZzM0tlLWhxXmQ8JE8rVm1OcCg/LzVePUdTSlJBMEosKk9iR0A3PWlnIjgkWChQUVVGLm02LjMmXnU4YGJDSz88XylmLlZGMTZkLixBO3BRIkpFZilBP0UnUUVKQi08XDlOZmpzZGttVmJWJUdWUFcoZmImVnBTaTtWckU4VGNCIy8rMy42LzpucVpaWSJSNyI/I2cySC9ydWE1PVs7UHVeJ3FVS29YKHA5RzFtaE5vbTxxaW5RWSMidE5TV2s8NFhWJk1zTFhmYlFDSl0iP1ZuS3VTJiFdKDokWGRAZDhmVkMvSW9GZm1NMDQ5JGdqJFhxRjJXWE9ANCNzUFQtS2UoM09AI0E9ZSdeIkk9Xz9nTHIoUmxQbytBTF06aC9eLFJzMTsyOFBTaVBmJERaZl47NGJJKWdNQWApTGZoXn4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEwMiAwMDAwMCBuIAowMDAwMDAwMjA5IDAwMDAwIG4gCjAwMDAwMDAzMjEgMDAwMDAgbiAKMDAwMDAwMDUyNCAwMDAwMCBuIAowMDAwMDAwNTkyIDAwMDAwIG4gCjAwMDAwMDA4OTEgMDAwMDAgbiAKMDAwMDAwMDk1MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw0NzYzM2ZmZmRhMWQ3Nzc1M2Y4ZGU2ODk5Y2VhZmRmZT48NDc2MzNmZmZkYTFkNzc3NTNmOGRlNjg5OWNlYWZkZmU+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDYgMCBSCi9Sb290IDUgMCBSCi9TaXplIDkKPj4Kc3RhcnR4cmVmCjE5ODIKJSVFT0YK\",\"subject\":\"ALTRIX-INVOICE-DEMO-02\"},\"03\":{\"filename\":\"Altrix-Demo-Invoice-03.pdf\",\"base64\":\"JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA3IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNyAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0F1dGhvciAoQWx0cml4IEF1dG9tYXRpb24gTGFiKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFsdHJpeCBmaWN0aW9uYWwgaW52b2ljZSBzYW1wbGUgMDMpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDk0NQo+PgpzdHJlYW0KR2F0JSFnSjZLZyY6TzpTYltaUT1dMnI/YTFGKyk5Qmk5TT9nLjEwU184VmJeRURWZW9uWFhnXm9nL11tOFgvUV9jKDZxZVJCcDxlbl1ncSFdRTVUNmlTLChMYFpdYTEtQWRDdCMxTSdIPCUmZVorQT03J0tnNWNQT2pCXCtHcjZaOUlAbDA5aVtSaVojS2Q4ZS10a0ojUzlSRileJ2tqPzpeMGxmNVUoUV5jYy1MJStqVGV1QS1iSUhHMyE/QD9mRzQ3UFBnJS1CPWRqWlZvYEJYWmhXTjFVampMTTBoNSkmXEQzaEEoPydWcWROPyJJZSpkWjhrJylhRUVwP0kyMiVkTW83SnUxPk4vcFk2N0dcYlJTWCVSMD1dJCIuJDh1JXAvaT9IK24uL3BAOEUhKTo0Mi4pbVI3SlNAJFthSzs8ZkVMKTpeU1FILlhPYmgrIkMuSE5wUjBqWW5GO0FNXTswdTtiQEhxJmBMbXEsOWopP2BUM1cwSSlbX2hMa1M2OitpMUpdSHNlJFE9PG9nVG1CNipOTSIjZnRQJ2VQQWY1KkYmNCJJOWU0IkdTISk1IyZTa01EdEhMQCJtNyovNy9bbTBhR29MWFtkXiVTIls1Iy5TLzUjMyYhPkdIYnRvbFpIQG8oQGwoOmNbNGZcOFRMQXRuYSpUaFBgPCVBclMvKnRMM2QoW2xaVVU0TVUqW2NUQik5WzVOSCpeKk5KNGMjQTk6W2tIZ10mZDxgPz8+QCRERms/LTAlOkQqdWsmWFBCcmcrJy5sRDtDYU1XJGlzVlxmUlNaKSVjazIsMnMibydGPTw5KmIlRVNpJCIiPSpqVi9VIVhsc2QmJFtmTG4uOnJHXmREQVMyXWdzTl4lJTFRSDRTXWJrVEw8T0RbXzsyL1ZXNC4vI2g9a2Arb21DOlpcXFAqZFcwVWlsLERSSyFkaGsnYToqaFNrM2tbQT1oI0tpViU6UU8pTDBiKiQpaisvcGJHISVlaUBtJTRtRTtARzhFQm01JU11YHBMKUQhTDxsYzlYMnRiSWZqYXA+NWFoSnA9XTVnbFQxaCdCPjJtT1VbRiFaUTssKXFGUFhjI2RtQ00xUk9VKnAzMzpqQ24rJ11zUW9ENmFSY1daR2YlR3JmNGJZTmMkUS5gOFVOKDNtbyhvbmZTQ2UoMUY1RCMjNilkcGdCYzQzPTJabXByLiNPU20jWVovODBtKCVUXXIkM1UnN0phcDpKWS90MSMxIlhoTEA0U2I8I34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEwMiAwMDAwMCBuIAowMDAwMDAwMjA5IDAwMDAwIG4gCjAwMDAwMDAzMjEgMDAwMDAgbiAKMDAwMDAwMDUyNCAwMDAwMCBuIAowMDAwMDAwNTkyIDAwMDAwIG4gCjAwMDAwMDA4OTEgMDAwMDAgbiAKMDAwMDAwMDk1MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxmMDhmMzUwM2I0NmJjMzIwZmRjODM3MTFjYTM4YzRkYz48ZjA4ZjM1MDNiNDZiYzMyMGZkYzgzNzExY2EzOGM0ZGM+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDYgMCBSCi9Sb290IDUgMCBSCi9TaXplIDkKPj4Kc3RhcnR4cmVmCjE5ODUKJSVFT0YK\",\"subject\":\"ALTRIX-INVOICE-DEMO-03\"},\"04\":{\"filename\":\"Altrix-Demo-Invoice-04.pdf\",\"base64\":\"JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA3IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNyAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0F1dGhvciAoQWx0cml4IEF1dG9tYXRpb24gTGFiKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFsdHJpeCBmaWN0aW9uYWwgaW52b2ljZSBzYW1wbGUgMDQpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDk1NAo+PgpzdHJlYW0KR2F0JSFnTVlfMSY6TzpTYltWVEdtOVk0XyleMiNiUFglW21XLXJkM0w8cGJWKTdxQHI1SkZILlk7XF1qIT49NlBnLSdMPjFNOilcbl1UWURDXiJkS15tQTcwTidtLkU5Ry5aUipLMVltOm5gK1pKTT0nOidFU2wyNzZaPz1pPiRVZnBPKlsvTG9YJlkqW2krNFRWMGEmSSxQWUxwYkg1QjY1YFQ3IUskMG4yQiJmP0wsZG9xUDlDJ2tmVEBPM3BiXVdWQig4WTZyXmBwXF9eKGdLaSwzZjwpM1dtPT5hVlJqKkYqTDBFZjlFTURYJG9OMnJqY2FgMDg1VTQ7cDtHPnUhZWc7QSZwYydCOzcpbTR0YC9BV2MrTz02WyJtKCg4Y2pYKihScjhxO0JrUEEoKlVMVkpTcUdBXFo9OF1DZlI7aFEkYGpyJGUtQT1JLis4YDNsJDxrKVlPNnNEMzQvQVU9OV1aNjZMaDVRM0xqbXNOKjw6LnRBVCNIKXMvNkBtZDZ1YUJkWk1WOkVta2UsbDFGaGNFcFtGKDBJMFlxSi1aJUQ5XTgvTyEuNXM9PVxLZ0ByYiNyQjZNZUFMRnJWbC9QOVhXc2lPLEplQy5MXz5AYmo+VVpBMSY7VDZVblBpKmgpYV8/ZzghKEVpdVRMayE6YURJNjNkWlpDV2opcmZrVCI2ZGAhLEZMPEpiXEg+SU1lTEhpNmJXQVU5UGZiRWMjKl1TQmtAQlYoOyxeSythTDUwO2NlNF5TX0tXcEVBVzw5Uj0oUD1bPSNgLFFWMV9hdTVuamJRIVsoQi9TPXRROkA2VzcuLy1xN1VBMjIraig6LTI0VGZAISYkX25wT0VASG5mS0lSS1BgMEVCJk9APD1YZmo0JWgkUTNUIUtPdWZpaXVmaiRoc0o/ZCNQRSNzWFMzMmMqMVQhMzlNbU0+LWQmMDZGMnAjV0NgI3QtYV1FXihOQDJWSDROMCUhVTxGXjxILEppaHBKJDlwYWZrcnIxQCRNI2JrVFxsbCRTXjJGJy5pS2VMZUtIIVRqXUg6VTBhOVQ3TkUmcDgoUmVEJ2VcOCcwTidQWllrXXQ3RyNda2slMyxGRkFdcXNNJzhBIj5idSY0X24mSFtdUCFcS1VrRDA+YzhWKW86OktCTC0uTTBkXnVMXiI3ZF1pMlwmaVN1QFc+KWM4UWVDZlxSKSlCQU9zL09bKDYjJGZZOG5lUmg/JmpnMihsM0Jja2lwSU9gT209MDopIWdsMk5wSWpgcHQhV34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgOQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEwMiAwMDAwMCBuIAowMDAwMDAwMjA5IDAwMDAwIG4gCjAwMDAwMDAzMjEgMDAwMDAgbiAKMDAwMDAwMDUyNCAwMDAwMCBuIAowMDAwMDAwNTkyIDAwMDAwIG4gCjAwMDAwMDA4OTEgMDAwMDAgbiAKMDAwMDAwMDk1MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw2NDY2M2VmZjIwODg3MWU2ZTA0MTZlYjdjZGU3OWY5MD48NjQ2NjNlZmYyMDg4NzFlNmUwNDE2ZWI3Y2RlNzlmOTA+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDYgMCBSCi9Sb290IDUgMCBSCi9TaXplIDkKPj4Kc3RhcnR4cmVmCjE5OTQKJSVFT0YK\",\"subject\":\"ALTRIX-INVOICE-DEMO-04\"},\"05\":{\"filename\":\"Altrix-Demo-Invoice-05.pdf\",\"base64\":\"JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA3IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago1IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNyAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0F1dGhvciAoQWx0cml4IEF1dG9tYXRpb24gTGFiKSAvQ3JlYXRpb25EYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL0NyZWF0b3IgKGFub255bW91cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMDAwMTAxMDAwMDAwKzAwJzAwJykgL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3QgKHVuc3BlY2lmaWVkKSAvVGl0bGUgKEFsdHJpeCBmaWN0aW9uYWwgaW52b2ljZSBzYW1wbGUgMDUpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDk2MQo+PgpzdHJlYW0KR2F0JHVnSjZLZyY6TzpTYltaUT1dMnI/YSRUKGhLXmQ1ZSptQSJZOkU5ZzBeZlBRY0luWFhnXm9nL11tOEpMVjdtQEg+MFI1NTciSWJGNF88cmNrXkkoRV8kMzJIO2EsYSIwcF9FQEpzJ29HS28jYTotOCtWNnFCaj4xSGtdR2UhTV4vKVRXRT45cT4iNkJVbSdYU2VITyQiVGY/TnBwMC1qLUluK0hhPnU3LSIwbCY4Kyg1MTUkYl8+T28uUSYkc0gkKTFSOmxmNXUhaTlCL0dCUWE9I1pPVCdlJmFCVjEkaSxYYSw+RDAyIjk3UHQjNE1QJmJTRDVhVm89NzRLayFUVi0oJURlajBnNzx0J1I8YjpGXUxpXEFqcCJUJiRYMFVGZkJwQUo6QFJALCksQDlwWSI1cilpNnRHWiwiQm9ARSw2a0wvS11jQUQnbG9wbT9tRkdBTmFeTWo5KSVSLCFLblFyN0JVJ2JSVHI0cz5OWG0/dWI5UipWL11SXXFsJS9nT1BCVDkmPzYjKWhQM1Y7N0NYPzRqcD81YSJvcl9qWlEkRUckU19Bbk5FTixoI3NYbGVIalo5VSEwSFQ0PShhVG1ZZ0puVzZxLl8tVyYxaCNPcU41WFczK2tWaCFkXkwhN1xEQldxIXFLLSsvUjQlNkhIK2YvVCVeayNbYmBraUdFVypLdUVYZC51aDxCKVFOTTkyc1ExKmUhYjI7QWZBSzstP1BRclMjaVU9SU1iZ0NhblwjbGgpVmMxaCluc3IxY0dKcD1QTFgrJkJWUVtVMUU7YC9PL2c6OT43RHApPy1QNUVNclBPNHBjVGAxZHIqcUpJIVokWTByYUI2Qms4dT1xU3EiOEUwRHJfUUhKb3MoJTAhTkRhWmdPcl4pLjEkPXBpOzc8YDZLYU08RmwraFRCIWlyOj1yRmltOUYhXm5gJiNMQj5hQV5TSyVVU0FgTWNcMmcwL1pYcGViK2E5VGxEW15wL2tdWlchWi5ZTTRmYVdYIUpMW15JPmRYP09VJlgnMj0ncj1calZEMFkhLTxnSVZjXDUpY2JONExxYSktayVjUjYiZmNBTUM5cVVfPTswUEc9WCFbOWM/JEM4RlsjanJkO2U5UjRfbisqM1lpaEg/ZF9KNiFYPlwsJ2NDVzgtQSpDNTVKQihsUjtFJFxYUE5SZEFAVWBiPmJiWEpHSzJPcEVWLklhPWdwRk4zNWRCdSpKXjRlVEdkUUFsNi43SGIzSVRMOTVDW0ZdYG9DcW5uR1dOI0whXm5+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MjQgMDAwMDAgbiAKMDAwMDAwMDU5MiAwMDAwMCBuIAowMDAwMDAwODkxIDAwMDAwIG4gCjAwMDAwMDA5NTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8YjNkM2FhOGI0YTNlMjNkOGZhMmNiMjQzYmFhYThjNzc+PGIzZDNhYThiNGEzZTIzZDhmYTJjYjI0M2JhYWE4Yzc3Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA2IDAgUgovUm9vdCA1IDAgUgovU2l6ZSA5Cj4+CnN0YXJ0eHJlZgoyMDAxCiUlRU9GCg==\",\"subject\":\"ALTRIX-INVOICE-DEMO-05\"}};\nif (!['preview','archive_demo'].includes(mode)) throw Error('Invalid mode');\nif (!['manual','test'].includes($execution.mode)) throw Error('Editor manual test only');\nif (!Object.hasOwn(fixtures,caseNumber)) throw Error('Select case 01 through 05');\nconst validId = x => /^[A-Za-z0-9_-]{10,200}$/.test(x) && !x.startsWith('REPLACE_');\nif (!validId(spreadsheetId)) throw Error('Enter your separate demo spreadsheet ID');\nif (mode==='archive_demo' && (!validId(folderId) || approval!=='I_APPROVE_ONE_DEMO_ARCHIVE')) throw Error('Explicit one-demo-archive approval and private folder required');\nconst fixture = fixtures[caseNumber];\nreturn [{json:{mode,caseNumber,spreadsheetId,folderId,approval,expectedFilename:fixture.filename,expectedBase64:fixture.base64,subject:fixture.subject,query:'label:ALTRIX-INVOICE-DEMO from:me subject:\"'+fixture.subject+'\" has:attachment',token:'INV-'+$execution.id}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "aeb8828a-3ab7-475d-8093-840f24320f9c",
+      "name": "Configure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 2,
+        "simple": true,
+        "filters": {
+          "q": "={{ $('Configure').first().json.query }}",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "id": "61e00a9b-d38c-4121-bba4-cd08f465036b",
+      "name": "Find Demo Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg=$('Configure').first().json;\nconst matches=$input.all().map(i=>i.json).filter(r=>Object.keys(r).length);\nif(matches.length!==1) throw Error('Manual review: expected exactly one labelled demo email; found '+matches.length);\nconst r=matches[0];\nconst h=r.Subject ?? r.subject ?? r.payload?.headers?.find(x=>String(x.name).toLowerCase()==='subject')?.value;\nif(h!==cfg.subject || !/^[A-Za-z0-9_-]+$/.test(String(r.id??''))) throw Error('Manual review: subject or message ID mismatch');\nreturn [{json:{messageId:r.id}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ba755bb3-8957-4945-87ac-6343da6157a5",
+      "name": "Select Demo Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "get",
+        "messageId": "={{ $json.messageId }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        }
+      },
+      "id": "ef315c59-dce1-4a02-874d-f8c332b1ff1c",
+      "name": "Download Demo Attachment",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg=$('Configure').first().json;\nconst input=$input.all();const messageId=$('Select Demo Message').first().json.messageId;\nconst review=reason=>[{json:{status:'MANUAL_REVIEW',reason,attachmentOk:false}}];\nif(input.length!==1) return review('Expected one message');\nconst b=input[0].binary??{};const keys=Object.keys(b);\nif(keys.length!==1) return review('Expected exactly one attachment; check the Binary tab');\nconst key=keys[0], file=b[key];\nif(file.fileName!==cfg.expectedFilename || file.mimeType!=='application/pdf') return review('Unexpected filename or MIME type');\nconst bytes=await this.helpers.getBinaryDataBuffer(0,key);\nif(bytes.length>1024*1024 || bytes.subarray(0,5).toString()!=='%PDF-') return review('Not an allowed PDF');\nif(bytes.toString('base64')!==cfg.expectedBase64) return review('Attachment bytes differ from the supplied fictional PDF');\nreturn [{json:{attachmentOk:true,filename:file.fileName,messageId},binary:{data:file}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "3eade296-575b-4bea-bdfb-23b4d8cf14b8",
+      "name": "Normalize Attachment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f87abecf-b694-436e-bfba-a135e0bb093b",
+              "leftValue": "={{ $json.attachmentOk }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6e3a64fc-36ff-495a-882a-c1da95a2c252",
+      "name": "Attachment Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {
+          "joinPages": true,
+          "keepSource": "json"
+        }
+      },
+      "id": "1a7cb7be-9d3a-44a3-b608-0a8fda4271dc",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        -140
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fixed layout ONLY; no AI and no OCR. All fields must occur exactly once.\nconst input=$input.first().json;\nconst src=$('Normalize Attachment').first().json;\nconst fail=reason=>[{json:{status:'MANUAL_REVIEW',valid:false,reason}}];\nif(input.error || typeof input.text!=='string') return fail('PDF extraction failed or produced no text');\nconst text=input.text.replace(/\\r/g,'').replace(/\\u00a0/g,' ');\nif(!/^ALTRIX DEMO INVOICE V1\\s*$/m.test(text)) return fail('Missing fictional template marker');\nfunction field(label){\n const matches=text.split('\\n').filter(l=>l.trim().startsWith(label+':'));\n if(matches.length!==1) return null;\n return matches[0].trim().slice(label.length+1).trim();\n}\nconst supplier=field('Supplier code'), num=field('Invoice number'), date=field('Invoice date'), currency=field('Currency'), total=field('Total amount');\nif(!/^DEMO-[A-Z]{2,30}$/.test(supplier??'') || !/^DEMO-INV-[0-9]{3}$/.test(num??'')) return fail('Missing or invalid supplier/invoice number');\nif(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date??'') || !Number.isFinite(Date.parse(date+'T00:00:00Z')) || new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date) return fail('Missing or invalid ISO invoice date');\nif(currency!=='INR') return fail('Only INR demo invoices supported');\nif(!/^(?:0|[1-9]\\d{0,7})\\.\\d{2}$/.test(total??'') || Number(total)<=0) return fail('Missing or invalid positive total');\nreturn [{json:{status:'VALID',valid:true,invoice_key:supplier+'|'+num,supplier_code:supplier,invoice_number:num,invoice_date:date,currency,total_amount:total,source_file:src.filename,message_id:src.messageId}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "43c21cb3-6926-4ce7-8bea-feacf961f1ab",
+      "name": "Parse Invoice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9755ca9e-5a29-41e7-9359-5d93cefe5af7",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ee119c17-eaea-497e-8900-ddc1a9f176cf",
+      "name": "Valid Invoice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "id": "ec6a415d-3ad8-47be-b4a3-4b2c98ad3f0b",
+      "name": "Read Register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        -260
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg=$('Configure').first().json;\nconst p=$('Parse Invoice').first().json;\nconst rows=$input.all().map(i=>i.json).filter(r=>Object.keys(r).length);\nconst fields=[\"invoice_key\", \"supplier_code\", \"invoice_number\", \"invoice_date\", \"currency\", \"total_amount\", \"source_file\", \"message_id\", \"state\", \"run_token\", \"claimed_at\", \"drive_file_id\", \"archived_at\"];\nconst sentinel=rows.filter(r=>r.invoice_key==='DEMO-SEED'&&r.state==='SEED');\nconst result=(status,reason)=>[{json:{...p,status,reason,writeAllowed:false}}];\nif(sentinel.length!==1||fields.some(k=>!Object.hasOwn(sentinel[0],k))) return result('MANUAL_REVIEW','Wrong sheet or missing demo sentinel/headers');\nconst matches=rows.filter(r=>String(r.invoice_key??'').trim()===p.invoice_key);\nif(matches.length) return result(matches.length>1?'MANUAL_REVIEW':matches[0].state==='Pending'?'MANUAL_REVIEW':'DUPLICATE','Invoice key already present; inspect state: '+matches.map(r=>r.state).join(', '));\nif(cfg.mode==='preview') return result('PREVIEW_NEW','Valid new invoice; no writes');\nif(cfg.mode!=='archive_demo'||cfg.approval!=='I_APPROVE_ONE_DEMO_ARCHIVE') return result('MANUAL_REVIEW','No archive approval');\nreturn [{json:{...p,status:'READY',writeAllowed:true}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6e2a1977-abc3-471a-8086-44e401053de9",
+      "name": "Check Duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "641cf905-9ab9-4d1b-9060-809c958f89ef",
+              "leftValue": "={{ $json.writeAllowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d62c9505-4a7c-491a-a2e8-6dd19ca06355",
+      "name": "Archive Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg=$('Configure').first().json;const p=$input.first().json;\nif(!p.writeAllowed||cfg.mode!=='archive_demo'||cfg.approval!=='I_APPROVE_ONE_DEMO_ARCHIVE') throw Error('No archive approval');\nreturn [{json:{invoice_key:p.invoice_key,supplier_code:p.supplier_code,invoice_number:p.invoice_number,invoice_date:p.invoice_date,currency:p.currency,total_amount:p.total_amount,source_file:p.source_file,message_id:p.message_id,state:'Pending',run_token:cfg.token,claimed_at:new Date().toISOString(),drive_file_id:'',archived_at:''}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b2509738-e7e7-415a-a0f5-51abd37d8963",
+      "name": "Prepare Reservation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_key": "={{ $json.invoice_key }}",
+            "supplier_code": "={{ $json.supplier_code }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "invoice_date": "={{ $json.invoice_date }}",
+            "currency": "={{ $json.currency }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "source_file": "={{ $json.source_file }}",
+            "message_id": "={{ $json.message_id }}",
+            "state": "={{ $json.state }}",
+            "run_token": "={{ $json.run_token }}",
+            "claimed_at": "={{ $json.claimed_at }}",
+            "drive_file_id": "={{ $json.drive_file_id }}",
+            "archived_at": "={{ $json.archived_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_key",
+              "displayName": "invoice_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_code",
+              "displayName": "supplier_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "run_token",
+              "displayName": "run_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "claimed_at",
+              "displayName": "claimed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "archived_at",
+              "displayName": "archived_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "32f24493-38d9-4557-9bd8-4a784243691e",
+      "name": "Reserve Pending Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3080,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "id": "e6e0e15a-81e4-4636-b13e-fc988e128101",
+      "name": "Re-read Register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3300,
+        -390
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg=$('Configure').first().json;const c=$('Prepare Reservation').first().json;\nconst rows=$input.all().map(i=>i.json);\nconst ms=rows.filter(r=>String(r.invoice_key??'').trim()===c.invoice_key);\nif(cfg.mode!=='archive_demo'||cfg.approval!=='I_APPROVE_ONE_DEMO_ARCHIVE'||ms.length!==1||ms[0].state!=='Pending'||ms[0].run_token!==cfg.token||String(ms[0].message_id)!==c.message_id||ms[0].drive_file_id||ms[0].archived_at) throw Error('Reservation mismatch: stop; inspect Pending row');\nconst bin=$('Normalize Attachment').first().binary;\nif(!bin?.data) throw Error('PDF unavailable; inspect Pending row');\nreturn [{json:{...c,archiveName:c.supplier_code+'_'+c.invoice_number+'.pdf'},binary:bin}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7b420c28-c466-41d7-94f9-7dea15236f7b",
+      "name": "Verify Reservation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "data",
+        "name": "={{ $json.archiveName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.folderId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "73bac3bf-d2e8-4eac-abbc-5e75ce435e9b",
+      "name": "Archive PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3740,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const u=$input.first().json; const c=$('Verify Reservation').first().json;\nif(!/^[A-Za-z0-9_-]{10,200}$/.test(String(u.id??''))) throw Error('Drive did not confirm a file ID; reconcile Pending manually');\nreturn [{json:{invoice_key:c.invoice_key,state:'Archived',drive_file_id:u.id,archived_at:new Date().toISOString()}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6048f1f9-f874-4f99-978e-b8c0845b23a5",
+      "name": "Prepare Archived Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_key": "={{ $json.invoice_key }}",
+            "state": "={{ $json.state }}",
+            "drive_file_id": "={{ $json.drive_file_id }}",
+            "archived_at": "={{ $json.archived_at }}"
+          },
+          "matchingColumns": [
+            "invoice_key"
+          ],
+          "schema": [
+            {
+              "id": "invoice_key",
+              "displayName": "invoice_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_code",
+              "displayName": "supplier_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "run_token",
+              "displayName": "run_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "claimed_at",
+              "displayName": "claimed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "archived_at",
+              "displayName": "archived_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "d4d557ce-1fd8-4fdc-a9cd-72e1ac61354c",
+      "name": "Mark Archived",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4180,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configure').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Invoices",
+          "mode": "name"
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "id": "ce7e392f-dbb3-4ce8-819a-34d0106cdfc0",
+      "name": "Confirm Register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4400,
+        -390
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c=$('Prepare Archived Update').first().json;\nconst r=$input.all().map(i=>i.json).filter(x=>String(x.invoice_key??'').trim()===c.invoice_key);\nif(r.length!==1||r[0].state!=='Archived'||r[0].drive_file_id!==c.drive_file_id) throw Error('Final register confirmation failed; inspect Drive and Sheets before retry');\nreturn [{json:{status:'ARCHIVED',invoice_key:c.invoice_key,drive_file_id:c.drive_file_id,reason:'Verified one archived row; no email sent'}}];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6003cde0-dc9b-4d05-98cf-2d31f46caf66",
+      "name": "Archive Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4620,
+        -390
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:i.json}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "2d79165b-330c-4b0b-9c87-002ae9fc0166",
+      "name": "Attachment Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:i.json}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "2be858f2-7488-47dd-892a-086567b74925",
+      "name": "Invoice Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        50
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:i.json}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "fbc89854-4fe6-47cf-a1bd-4201ab858fed",
+      "name": "Preview Duplicate or Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 01 / Start safely\nManual trigger only. Set mode preview and use a separate demo mailbox, label and sheet. No send node.",
+        "height": 210,
+        "width": 1070,
+        "color": 4
+      },
+      "id": "3e6184e2-f1d0-4c05-9cfa-d99deb8697eb",
+      "name": "Start safely",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -310
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 02 / Exact fictional PDF only\nOne exact filename and original supplied file bytes. Any mismatch is manual review.",
+        "height": 210,
+        "width": 670,
+        "color": 4
+      },
+      "id": "13f62645-f837-4b47-839a-b523e0137955",
+      "name": "Validate attachment",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1090,
+        -430
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 03 / Validate and deduplicate\nStrict fixed-format parser. Preview reads only. Existing key or Pending means skip / inspect.",
+        "height": 210,
+        "width": 1070,
+        "color": 4
+      },
+      "id": "4dacd78a-74fc-43fc-b6a7-e7eeae53e15d",
+      "name": "Check and decide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -600
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 04 / Reserve before archiving\nExplicit approval plus verified Pending token. Sequential safeguard, not atomic. Never retry blindly.",
+        "height": 210,
+        "width": 1770,
+        "color": 4
+      },
+      "id": "32817390-8dad-475f-b118-de7631c29864",
+      "name": "Archive only after approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        -730
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure": {
+      "main": [
+        [
+          {
+            "node": "Find Demo Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Demo Email": {
+      "main": [
+        [
+          {
+            "node": "Select Demo Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Demo Message": {
+      "main": [
+        [
+          {
+            "node": "Download Demo Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Demo Attachment": {
+      "main": [
+        [
+          {
+            "node": "Normalize Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Attachment": {
+      "main": [
+        [
+          {
+            "node": "Attachment Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attachment Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Parse Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Invoice": {
+      "main": [
+        [
+          {
+            "node": "Valid Invoice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Invoice?": {
+      "main": [
+        [
+          {
+            "node": "Read Register",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invoice Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Register": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Archive Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive Approved?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reservation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preview Duplicate or Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reservation": {
+      "main": [
+        [
+          {
+            "node": "Reserve Pending Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve Pending Row": {
+      "main": [
+        [
+          {
+            "node": "Re-read Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-read Register": {
+      "main": [
+        [
+          {
+            "node": "Verify Reservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Reservation": {
+      "main": [
+        [
+          {
+            "node": "Archive PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archive PDF": {
+      "main": [
+        [
+          {
+            "node": "Prepare Archived Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Archived Update": {
+      "main": [
+        [
+          {
+            "node": "Mark Archived",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Archived": {
+      "main": [
+        [
+          {
+            "node": "Confirm Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Register": {
+      "main": [
+        [
+          {
+            "node": "Archive Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "UTC"
+  },
+  "pinData": {}
+}
