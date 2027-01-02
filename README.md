@@ -4,7 +4,7 @@
 
 Hands-on n8n tutorials and sample workflows for business automation, lead management, Google Sheets, Gmail, webhooks and API integrations. Each project includes example files and practical setup instructions.
 
-[Tutorial 1 video](https://youtu.be/8fRY_l1SIco) · [Tutorial 2 video](https://youtu.be/qkuJJuxMvzg) · [Automation Lab resource hub](https://altrixweb.com/automation-lab/) · [Subscribe on YouTube](https://www.youtube.com/@AltrixAutomationLab)
+[Tutorial 1 video](https://youtu.be/8fRY_l1SIco) · [Tutorial 2 video](https://youtu.be/qkuJJuxMvzg) · [Tutorial 3 video](https://youtu.be/rZFwIzwIR1k) · [Automation Lab resource hub](https://altrixweb.com/automation-lab/) · [Subscribe on YouTube](https://www.youtube.com/@AltrixAutomationLab)
 
 ## Tutorial library
 
@@ -12,7 +12,7 @@ Hands-on n8n tutorials and sample workflows for business automation, lead manage
 | --- | --- | --- | --- |
 | 01 — Customer lead notification | [YouTube](https://youtu.be/8fRY_l1SIco) | [Altrix Web](https://altrixweb.com/automation-lab/customer-lead-notification/) | [Starter project](n8n-workflows/customer-lead-notification/) |
 | 02 — Lead follow-up reminder | [YouTube](https://youtu.be/qkuJJuxMvzg) | [Altrix Web](https://altrixweb.com/automation-lab/lead-follow-up-reminder/) | [Starter project](n8n-workflows/lead-follow-up-reminder/) |
-| 03 — Automated invoice processing | Video coming soon | [Altrix Web](https://altrixweb.com/automation-lab/invoice-processing/) | [Starter project](n8n-workflows/invoice-processing/) |
+| 03 — Automated invoice processing | [YouTube](https://youtu.be/rZFwIzwIR1k) | [Altrix Web](https://altrixweb.com/automation-lab/invoice-processing/) | [Starter project](n8n-workflows/invoice-processing/) |
 
 ## Tutorial 1 — Customer Lead Notification — n8n + Google Sheets + Gmail
 
@@ -79,7 +79,7 @@ Find a precisely labeled fictional PDF invoice in Gmail, extract and validate th
 
 Start in preview using fictional data, an authorized test mailbox and a private demo register. The tutorial's controlled archive of case 01 and sequential repeat are distinct from fixture-based validation of case 05 and the 41 offline checks. No outgoing email, payment, scheduled trigger or general invoice OCR is included. Concurrent runs are not supported.
 
-[Read Tutorial 3 and download the starter kit](https://altrixweb.com/automation-lab/invoice-processing/) · Video coming soon on [Altrix Automation Lab](https://www.youtube.com/@AltrixAutomationLab).
+[Read Tutorial 3 and download the starter kit](https://altrixweb.com/automation-lab/invoice-processing/) · [Watch Tutorial 3](https://youtu.be/rZFwIzwIR1k).
 
 ## About
 
