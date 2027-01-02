@@ -3,7 +3,7 @@
 
 A safe, manual-first demonstration of Gmail → PDF extraction → validation → duplicate check → Google Sheets + Google Drive.
 
-[Written tutorial on Altrix Web](https://altrixweb.com/automation-lab/invoice-processing/) · [Download the complete free starter kit (ZIP)](https://altrixweb.com/wp-content/uploads/2027/01/Altrix-Invoice-Processing-Viewer-Starter-Kit-v1.0.zip) · [YouTube channel (video coming soon)](https://www.youtube.com/@AltrixAutomationLab)
+[Written tutorial on Altrix Web](https://altrixweb.com/automation-lab/invoice-processing/) · [Download the complete free starter kit (ZIP)](https://altrixweb.com/wp-content/uploads/2027/01/Altrix-Invoice-Processing-Viewer-Starter-Kit-v1.0.zip) · [Watch Tutorial 3 on YouTube](https://youtu.be/rZFwIzwIR1k) · [Subscribe to Altrix Automation Lab](https://www.youtube.com/@AltrixAutomationLab)
 
 Start with [START-HERE.md](START-HERE.md). The kit uses no paid AI API; service account and hosting limits may apply.
 
